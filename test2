@@ -1,0 +1,267 @@
+local Rayfield = loadstring(game:HttpGet("https://raw.githubusercontent.com/dkhub43221/clone/refs/heads/main/sirus"))()
+
+local customTheme = {
+    TextColor = Color3.fromRGB(245, 255, 245),
+    Background = Color3.fromRGB(17, 16, 20),
+    Topbar = Color3.fromRGB(17, 16, 20),
+    Shadow = Color3.fromRGB(0, 0, 0),
+
+    NotificationBackground = Color3.fromRGB(17, 16, 20),
+    NotificationTextColor = Color3.fromRGB(245, 255, 245),
+    NotificationActionsBackground = Color3.fromRGB(15, 55, 25),
+
+    TabBackground = Color3.fromRGB(10, 14, 11),
+    TabStroke = Color3.fromRGB(18, 35, 22),
+    TabBackgroundSelected = Color3.fromRGB(18, 38, 23),
+    TabTextColor = Color3.fromRGB(150, 165, 150),
+    SelectedTabTextColor = Color3.fromRGB(120, 255, 110),
+
+    ElementBackground = Color3.fromRGB(12, 15, 13),
+    ElementBackgroundHover = Color3.fromRGB(18, 28, 20),
+    SecondaryElementBackground = Color3.fromRGB(10, 13, 11),
+
+    ElementStroke = Color3.fromRGB(35, 95, 45),
+    SecondaryElementStroke = Color3.fromRGB(45, 130, 55),
+
+    SliderBackground = Color3.fromRGB(30, 40, 32),
+    SliderProgress = Color3.fromRGB(77, 251, 16),
+    SliderStroke = Color3.fromRGB(77, 251, 16),
+
+    ToggleBackground = Color3.fromRGB(55, 60, 57),
+    ToggleEnabled = Color3.fromRGB(77, 251, 16),
+    ToggleDisabled = Color3.fromRGB(55, 60, 57),
+    ToggleEnabledStroke = Color3.fromRGB(90, 95, 90),
+    ToggleDisabledStroke = Color3.fromRGB(90, 95, 90),
+    ToggleEnabledOuterStroke = Color3.fromRGB(90, 95, 90),
+    ToggleDisabledOuterStroke = Color3.fromRGB(90, 95, 90),
+
+    DropdownSelected = Color3.fromRGB(18, 38, 23),
+    DropdownUnselected = Color3.fromRGB(12, 15, 13),
+
+    InputBackground = Color3.fromRGB(12, 15, 13),
+    InputStroke = Color3.fromRGB(77, 251, 16),
+}
+
+local Players = game:GetService("Players")
+LocalPlayer = Players.LocalPlayer
+local Workspace = game:GetService("Workspace")
+local ProximityPromptService = game:GetService("ProximityPromptService")
+
+local Window = Rayfield:CreateWindow({
+    Name = "DK's HUB | SW2",
+    ScriptID = "sid_4ed1bfuzep55",
+    Icon = 0,
+    Theme = customTheme,
+    DisableRayfieldPrompts = true,
+    DisableBuildWarnings = true,
+    ConfigurationSaving = {
+        Enabled = true,
+        FolderName = "Dks Hub",
+        FileName = ""
+    },
+    Discord = {
+        Enabled = true,
+        Invite = "discord.gg/xdkhub",
+        RememberJoins = true
+    },
+    KeySystem = false,
+    KeySettings = {
+        Title = "",
+        Subtitle = "",
+        Note = "",
+        FileName = "",
+        SaveKey = false,
+        GrabKeyFromSite = false,
+        Key = {""},
+        Theme = customTheme
+    }
+})
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local LocalPlayer = Players.LocalPlayer
+local Backpack = LocalPlayer:WaitForChild("Backpack")
+
+local function tp(Pos)
+    local plr = game.Players.LocalPlayer
+    local hrp = plr.Character and plr.Character:FindFirstChild("HumanoidRootPart") or plr.CharacterAdded:Wait():WaitForChild("HumanoidRootPart")
+    hrp.CFrame = CFrame.new(Pos)
+end
+
+local MainTab = Window:CreateTab("Main", "box")
+MainTab:CreateSection("Automated Purchase")
+
+local Guns = {}
+local SlotMap = {}
+local SelectedGun = nil
+local slot = workspace:WaitForChild("GunShop"):WaitForChild("Slots")
+
+for _, slot in ipairs(slot:GetChildren()) do
+    if slot:IsA("Model") then
+        local surfaceGui = slot:FindFirstChildWhichIsA("SurfaceGui", true)
+        if surfaceGui then
+            local priceLabel = surfaceGui:FindFirstChild("Price", true)
+            local gunNameLabel = surfaceGui:FindFirstChild("GunName", true)
+            if priceLabel and gunNameLabel and priceLabel:IsA("TextLabel") and gunNameLabel:IsA("TextLabel") then
+                local formatted = gunNameLabel.Text .. " (" .. priceLabel.Text .. ")"
+                table.insert(Guns, formatted)
+                SlotMap[formatted] = slot
+            end
+        end
+    end
+end
+
+MainTab:CreateDropdown({
+   Name = "Select Gun",
+   Options = Guns,
+   CurrentOption = {"--"},
+   MultipleOptions = false,
+   Flag = "GunMEOW", 
+   Callback = function(Value)
+       SelectedGun = Value
+   end,
+})
+
+MainTab:CreateButton({
+   Name = "Buy Selected Gun",
+   Callback = function()
+       if not SelectedGun or not SlotMap[SelectedGun] then return end
+        local slot = SlotMap[SelectedGun]
+        local originalCFrame = HumanoidRootPart.CFrame
+        local targetCFrame = slot:GetModelCFrame() + Vector3.new(0, 3, 0)
+        HumanoidRootPart.CFrame = targetCFrame
+        task.wait(0.2)
+        for _, v in ipairs(slot:GetDescendants()) do
+            if v:IsA("ProximityPrompt") then
+                fireproximityprompt(v)
+                break
+            end
+        end
+        task.wait(0.2)
+        HumanoidRootPart.CFrame = originalCFrame
+    end
+})
+
+MainTab:CreateSection("Teleportaion")
+
+local player = game.Players.LocalPlayer
+
+local teleportLocations = {
+    {Name = "Box Job 📦", Position = Vector3.new(-121, 4, 301)},
+    {Name = "Mop Job 🧹", Position = Vector3.new(-101, 4, 21)},
+    {Name = "JD Sports 👟", Position = Vector3.new(-121, 4, 301)},
+    {Name = "London Drip 🧥", Position = Vector3.new(-162, 4, 12)},
+    {Name = "Zara 🛍️", Position = Vector3.new(-121, 4, 301)},
+    {Name = "Gun Store 🔫", Position = Vector3.new(-270, 4, 33)},
+    {Name = "Apartment 1 🏢", Position = Vector3.new(2079, -442, 169)},
+    {Name = "Apartment 2 🏠", Position = Vector3.new(2568, 4, -108)},
+    {Name = "King Cutz 💈", Position = Vector3.new(138, 4, 155)},
+    {Name = "Kiko 💄", Position = Vector3.new(167, 5, -63)},
+    {Name = "Ice House ❄️", Position = Vector3.new(43, 4, -230)},
+    {Name = "Pharmacy 💊", Position = Vector3.new(39, 4, -260)},
+    {Name = "Dealership 🚗", Position = Vector3.new(830, 5, -7)},
+    {Name = "Gas Station ⛽", Position = Vector3.new(887, 4, 71)},
+    {Name = "Tattoo Shop ✒️", Position = Vector3.new(37, 4, -290)},
+    {Name = "Sneakers Zone 👟", Position = Vector3.new(44, 4, -345)},
+}
+
+
+local selectedTeleport = teleportLocations[1]
+local locationNames = {}
+for _, location in ipairs(teleportLocations) do
+    table.insert(locationNames, location.Name)
+end
+
+MainTab:CreateDropdown({
+    Name = "Select Location",
+    Options = locationNames,
+    CurrentOption = {--},
+    MultipleOptions = false,
+    Flag = "TeleportDropdown",
+    Callback = function(option)
+        for _, location in ipairs(teleportLocations) do
+            if location.Name == option[1] then
+                selectedTeleport = location
+                break
+            end
+        end
+    end
+})
+
+MainTab:CreateButton({
+    Name = "Teleport To Selected Location",
+    Callback = function()
+        if selectedTeleport then
+            tp(selectedTeleport.Position)
+        end
+    end
+})
+
+MainTab:CreateSection("Automated Farms (Legit)")
+
+local boxToggle = false
+MainTab:CreateToggle({
+    Name = "Box Autofarm",
+    CurrentValue = false,
+    Flag = "BoxToggle",
+    Callback = function(value)
+        boxToggle = value
+        if boxToggle then
+            spawn(function()
+                while boxToggle do
+                    local character = LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait()
+                    local rootPart = character:WaitForChild("HumanoidRootPart")
+                    rootPart.CFrame = CFrame.new(-121, 4, 301)
+                    task.wait(0.2)
+                    local box = workspace:WaitForChild("Job"):WaitForChild("Box"):WaitForChild("BOX1")
+                    fireclickdetector(box:WaitForChild("ClickDetector"))
+                    task.wait(0.2)
+                    local boxTool = Backpack:FindFirstChild("Box")
+                    if boxTool then LocalPlayer.Character.Humanoid:EquipTool(boxTool) end
+                    rootPart.CFrame = CFrame.new(-111, 4, 146)
+                    task.wait(0.5)
+                end
+            end)
+        end
+    end
+})
+
+local giveMop = ReplicatedStorage:FindFirstChild("GiveMop")
+local cleaningEnabled = false
+local function equipMop()
+    local mop = Backpack:FindFirstChild("Mop")
+    if mop then mop.Parent = LocalPlayer.Character end
+end
+
+MainTab:CreateToggle({
+    Name = "Mop Autofarm",
+    CurrentValue = false,
+    Flag = "CleanToggle",
+    Callback = function(value)
+        cleaningEnabled = value
+        if cleaningEnabled then
+            spawn(function()
+                while cleaningEnabled do
+                    for _, part in pairs(workspace.CleanPart:GetChildren()) do
+                        if not cleaningEnabled then break end
+                        if giveMop then
+                            if giveMop:IsA("RemoteEvent") then giveMop:FireServer()
+                            elseif giveMop:IsA("RemoteFunction") then giveMop:InvokeServer() end
+                            task.wait(1)
+                            equipMop()
+                        end
+                        local targetPos
+                        if part:IsA("BasePart") then targetPos = part.Position
+                        elseif part:IsA("Model") and part.PrimaryPart then targetPos = part.PrimaryPart.Position end
+                        if targetPos then LocalPlayer.Character:MoveTo(targetPos) task.wait(3) end
+                        for _, prompt in pairs(part:GetDescendants()) do
+                            if prompt:IsA("ProximityPrompt") then fireproximityprompt(prompt) task.wait(0.5) end
+                        end
+                    end
+                    task.wait(1)
+                end
+            end)
+        end
+    end
+})
